@@ -87,20 +87,29 @@ Deno.serve(async (req) => {
       //
       //    Вес записан сервером в момент голоса (cast-vote), из браузера
       //    его не подделать.
-      //    Жетон: при закрытии берём этот снимок как есть. Иначе на длинном
-      //    голосовании продажа токена обнуляла бы уже отданные голоса.
-      //    TON: меньшее из «сколько было тогда» и «сколько на кошельке
-      //    сейчас» — переслал монету и проголосовал вторым кошельком,
-      //    лишний вес не сложится.
+      //    По умолчанию при закрытии берём этот снимок: продажа токена
+      //    после голоса его не стирает.
+      //    Если в настройках DAO включено vote_recheck — меньшее из
+      //    «сколько было тогда» и «сколько на кошельке сейчас». Тогда
+      //    переслать токены и проголосовать вторым кошельком нельзя.
       const { data: votes } = await sb
         .from("dao_votes")
         .select("voter_uid, choice, weight")
         .eq("proposal_id", p.id);
 
-      const { data: vs } = await sb
+      const { data: vsOk, error: vsErr } = await sb
         .from("dao_settings")
-        .select("vote_jetton,vote_decimals")
+        .select("vote_jetton,vote_decimals,vote_recheck")
         .eq("dao_key", p.dao_key).limit(1).maybeSingle();
+      let vs = vsOk;
+      if (vsErr) {
+        const { data: vs2 } = await sb
+          .from("dao_settings")
+          .select("vote_jetton,vote_decimals")
+          .eq("dao_key", p.dao_key).limit(1).maybeSingle();
+        vs = vs2;
+      }
+      const recheck = vs?.vote_recheck === true;
 
       let yes = 0, no = 0;
       const yesPeople = (votes ?? []).filter((v) => v.choice === "yes").length;
@@ -180,7 +189,7 @@ Deno.serve(async (req) => {
           const was = Number(v.weight);
           const wasOk = Number.isFinite(was) ? was : 0;
           let used = wasOk;
-          if (isTon) {
+          if (recheck) {
             let nowBal = 0;
             const addr = wByUid[v.voter_uid];
             if (addr) {

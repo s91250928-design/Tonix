@@ -73,7 +73,7 @@
                     h: "Атака: переслать токены и проголосовать дважды",
                     p: "Голосуем, переводим токены на второй кошелёк и голосуем им же — влияние должно удвоиться.",
                     fail: "Вес жетона уже записан и не обнуляется",
-                    why: "Вес жетона сервер фиксирует в момент голоса и при закрытии не уменьшает: продажа после голоса уже отданный голос не стирает. Подменить вес из браузера нельзя. Для веса по TON при закрытии берётся меньшее из «было тогда» и «есть сейчас»."
+                    why: "Вес сервер фиксирует в момент голоса. Проверка кошелька в конце выключена, пока владелец DAO её не включит. Подменить вес из браузера нельзя."
                 },
                 {
                     tab: "Прочитать чужое",
@@ -178,7 +178,7 @@
                     h: "Attack: forward tokens and vote twice",
                     p: "Vote, send the tokens to a second wallet and vote again — influence should double.",
                     fail: "Jetton weight is already recorded and is not wiped",
-                    why: "Jetton weight is fixed by the server at the moment of the vote and is not reduced on close: selling afterwards does not erase a vote already cast. The browser cannot set the weight. For TON-weighted votes, close uses the lesser of then and now."
+                    why: "The server records weight at the moment of the vote. The wallet check on close stays off unless the DAO owner turns it on. The browser cannot set the weight."
                 },
                 {
                     tab: "Read other people's data",
