@@ -85,11 +85,13 @@ Deno.serve(async (req) => {
     for (const p of props ?? []) {
       // 2. Честный подсчёт голосов.
       //
-      //    С весом по токену — в два снимка. Вес записан в момент голоса,
-      //    а здесь, при закрытии, берётся МЕНЬШЕЕ из «сколько было тогда»
-      //    и «сколько на кошельке сейчас». Это закрывает пересылку токенов
-      //    по кругу: проголосовал и переслал — вес обнулился; получил и
-      //    проголосовал — засчитан один раз. Умножить влияние нельзя.
+      //    Вес записан сервером в момент голоса (cast-vote), из браузера
+      //    его не подделать.
+      //    Жетон: при закрытии берём этот снимок как есть. Иначе на длинном
+      //    голосовании продажа токена обнуляла бы уже отданные голоса.
+      //    TON: меньшее из «сколько было тогда» и «сколько на кошельке
+      //    сейчас» — переслал монету и проголосовал вторым кошельком,
+      //    лишний вес не сложится.
       const { data: votes } = await sb
         .from("dao_votes")
         .select("voter_uid, choice, weight")
@@ -176,17 +178,18 @@ Deno.serve(async (req) => {
         const finals: { uid: string; used: number }[] = [];
         for (const v of (votes ?? [])) {
           const was = Number(v.weight);
-          let nowBal = 0;
-          const addr = wByUid[v.voter_uid];
-          if (addr) {
-            const b = await jettonBalance(addr);
-            if (b === null) { unreliable = true; break; }
-            nowBal = b;
+          const wasOk = Number.isFinite(was) ? was : 0;
+          let used = wasOk;
+          if (isTon) {
+            let nowBal = 0;
+            const addr = wByUid[v.voter_uid];
+            if (addr) {
+              const b = await jettonBalance(addr);
+              if (b === null) { unreliable = true; break; }
+              nowBal = b;
+            }
+            used = Math.min(wasOk, Number.isFinite(nowBal) ? nowBal : 0);
           }
-          const used = Math.min(
-            Number.isFinite(was) ? was : 0,
-            Number.isFinite(nowBal) ? nowBal : 0,
-          );
           if (v.choice === "yes") yes += used; else no += used;
           finals.push({ uid: v.voter_uid, used });
         }

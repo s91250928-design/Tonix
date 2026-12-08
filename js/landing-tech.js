@@ -72,8 +72,8 @@
                     tab: "Размножить кошельки",
                     h: "Атака: переслать токены и проголосовать дважды",
                     p: "Голосуем, переводим токены на второй кошелёк и голосуем им же — влияние должно удвоиться.",
-                    fail: "Суммарный вес не изменился",
-                    why: "Вес фиксируется в момент голоса, а при закрытии берётся меньшее из «было тогда» и «есть сейчас». Кто переслал — теряет вес, кто получил — учитывается один раз. Гонять токены по кругу бессмысленно: сумма не превысит реально удерживаемое."
+                    fail: "Вес жетона уже записан и не обнуляется",
+                    why: "Вес жетона сервер фиксирует в момент голоса и при закрытии не уменьшает: продажа после голоса уже отданный голос не стирает. Подменить вес из браузера нельзя. Для веса по TON при закрытии берётся меньшее из «было тогда» и «есть сейчас»."
                 },
                 {
                     tab: "Прочитать чужое",
@@ -122,7 +122,7 @@
             dStateIdle: "вес голоса пока у держателя",
             dStateDone: "делегат голосует весом держателя",
             dNote1: "Токены не переводятся — только право голоса.",
-            dNote2: "Двойного счёта нет: при закрытии вес считается по балансу держателя. Переслал токены — вес обнулился.",
+            dNote2: "Вес жетона фиксируется, когда делегат голосует. Продажа после этого голос не обнуляет.",
             dLogDeleg: "голос делегирован · токены на месте",
             dLogVote: "делегат проголосовал весом 1 000 DUREV",
             dLogRevoke: "делегирование отозвано · голос вернулся"
@@ -177,8 +177,8 @@
                     tab: "Multiply wallets",
                     h: "Attack: forward tokens and vote twice",
                     p: "Vote, send the tokens to a second wallet and vote again — influence should double.",
-                    fail: "Total weight unchanged",
-                    why: "Weight is recorded at the moment of the vote, and on close the lesser of «then» and «now» is used. Whoever forwarded loses the weight; whoever received is counted once. Circulating tokens is pointless: the sum never exceeds what is actually held."
+                    fail: "Jetton weight is already recorded and is not wiped",
+                    why: "Jetton weight is fixed by the server at the moment of the vote and is not reduced on close: selling afterwards does not erase a vote already cast. The browser cannot set the weight. For TON-weighted votes, close uses the lesser of then and now."
                 },
                 {
                     tab: "Read other people's data",
@@ -227,7 +227,7 @@
             dStateIdle: "weight still with the holder",
             dStateDone: "delegate votes with the holder's weight",
             dNote1: "Tokens are not transferred — only the right to vote.",
-            dNote2: "No double counting: on close, weight is measured by the holder's balance. Move the tokens away and the weight drops to zero.",
+            dNote2: "Jetton weight is fixed when the delegate votes. Selling afterwards does not wipe the vote.",
             dLogDeleg: "vote delegated · tokens untouched",
             dLogVote: "delegate voted with 1,000 DUREV",
             dLogRevoke: "delegation revoked · vote returned"

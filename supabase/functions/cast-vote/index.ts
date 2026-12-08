@@ -208,9 +208,9 @@ Deno.serve(async (req) => {
     if (ownW === null) return reply({ ok: false, error: "chain-unavailable" }, 503);
 
     /* --- 6. Кто делегировал СВОЙ вес этому участнику. Каждый такой
-             делегатор получает отдельную строку голоса (on_behalf_of),
-             чтобы на закрытии вес пересчитался по ЕГО балансу правилом
-             минимума — та же защита от пересылки, что и для своего. --- */
+             делегатор получает отдельную строку голоса (on_behalf_of).
+             Для жетона вес — снимок момента голоса, продажа его не стирает.
+             Для TON на закрытии вес ещё режется по текущему балансу. --- */
     const { data: incoming } = await admin.from("dao_delegations")
         .select("delegator_uid").eq("dao_key", p.dao_key)
         .eq("delegate_uid", uid);

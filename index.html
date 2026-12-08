@@ -1758,7 +1758,7 @@
         <option value="TON" data-i18n="gt_vote_ton">По балансу TON</option>
       </select>
       <p id="gateVoteFull" style="font-size:13px;color:var(--text);margin:8px 0 0;line-height:1.45"></p>
-      <p style="font-size:12px;color:var(--dim);margin:6px 0 0;line-height:1.5" data-i18n="gt_vote_note">С токеном вес голоса равен балансу на кошельке. При закрытии голосования вес пересчитывается по текущему балансу — переслать токены и проголосовать дважды не выйдет.</p>
+      <p style="font-size:12px;color:var(--dim);margin:6px 0 0;line-height:1.5" data-i18n="gt_vote_note">С жетоном вес равен балансу в момент голоса и при закрытии не уменьшается: продажа после голоса голос не стирает. Для веса по TON берётся меньшее из тогда и сейчас.</p>
       <label style="display:block;font-size:12px;color:var(--dim);margin:12px 0 5px" data-i18n="gt_prop">Порог на создание предложения, TON</label>
       <input id="gatePropTon" type="number" min="0" step="0.1" placeholder="0"
         style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:10px 12px;font-size:13px;font-family:inherit">
@@ -1882,14 +1882,14 @@
     I18N.ar=Object.assign(I18N.ar||{},{"gt_vote_1p": "شخص واحد = صوت واحد — الجميع سواسية", "gt_vote_ton": "حسب رصيد TON"});
     I18N.hi=Object.assign(I18N.hi||{},{"gt_vote_1p": "1 व्यक्ति = 1 वोट — सब बराबर", "gt_vote_ton": "TON बैलेंस से"});
     I18N.ja=Object.assign(I18N.ja||{},{"gt_vote_1p": "1人 = 1票 — 全員平等", "gt_vote_ton": "TON 残高で"});
-    I18N.ru=Object.assign(I18N.ru||{},{"gt_vote_w": "Вес голоса", "gt_vote_1p": "1 человек = 1 голос", "gt_vote_note": "С токеном вес голоса равен балансу на кошельке. При закрытии голосования вес пересчитывается по текущему балансу — переслать токены и проголосовать дважды не выйдет."});
-    I18N.en=Object.assign(I18N.en||{},{"gt_vote_w": "Vote weight", "gt_vote_1p": "1 person = 1 vote", "gt_vote_note": "With a token, vote weight equals the wallet balance. On close the weight is recomputed from the current balance — sending tokens around to vote twice will not work."});
-    I18N.es=Object.assign(I18N.es||{},{"gt_vote_w": "Peso del voto", "gt_vote_1p": "1 persona = 1 voto", "gt_vote_note": "Con un token, el peso del voto es igual al saldo. Al cerrar, el peso se recalcula con el saldo actual: enviar tokens para votar dos veces no funciona."});
-    I18N.pt=Object.assign(I18N.pt||{},{"gt_vote_w": "Peso do voto", "gt_vote_1p": "1 pessoa = 1 voto", "gt_vote_note": "Com um token, o peso do voto é igual ao saldo. No encerramento, o peso é recalculado pelo saldo atual — enviar tokens para votar duas vezes não funciona."});
-    I18N.fr=Object.assign(I18N.fr||{},{"gt_vote_w": "Poids du vote", "gt_vote_1p": "1 personne = 1 voix", "gt_vote_note": "Avec un jeton, le poids du vote égale le solde. À la clôture, le poids est recalculé sur le solde actuel — envoyer des jetons pour voter deux fois ne marche pas."});
-    I18N.de=Object.assign(I18N.de||{},{"gt_vote_w": "Stimmgewicht", "gt_vote_1p": "1 Person = 1 Stimme", "gt_vote_note": "Mit Token entspricht das Stimmgewicht dem Wallet-Guthaben. Beim Schließen wird es anhand des aktuellen Guthabens neu berechnet — Token weiterschicken und doppelt abstimmen funktioniert nicht."});
-    I18N.zh=Object.assign(I18N.zh||{},{"gt_vote_w": "投票权重", "gt_vote_1p": "1 人 = 1 票", "gt_vote_note": "使用代币时，票的权重等于钱包余额。结束时按当前余额重新计算权重——转移代币重复投票行不通。"});
-    I18N.ar=Object.assign(I18N.ar||{},{"gt_vote_w": "وزن الصوت", "gt_vote_1p": "شخص واحد = صوت واحد", "gt_vote_note": "مع الرمز، وزن الصوت يساوي رصيد المحفظة. عند الإغلاق يُعاد حساب الوزن بالرصيد الحالي — إرسال الرموز للتصويت مرتين لن ينجح."});
+    I18N.ru=Object.assign(I18N.ru||{},{"gt_vote_w": "Вес голоса", "gt_vote_1p": "1 человек = 1 голос", "gt_vote_note": "С жетоном вес равен балансу в момент голоса и при закрытии не уменьшается: продажа после голоса голос не стирает. Для веса по TON берётся меньшее из тогда и сейчас."});
+    I18N.en=Object.assign(I18N.en||{},{"gt_vote_w": "Vote weight", "gt_vote_1p": "1 person = 1 vote", "gt_vote_note": "With a jetton, weight equals the balance at the moment of the vote and is not reduced on close: selling afterwards does not erase the vote. TON-weighted votes use the lesser of then and now."});
+    I18N.es=Object.assign(I18N.es||{},{"gt_vote_w": "Peso del voto", "gt_vote_1p": "1 persona = 1 voto", "gt_vote_note": "Con un jetton, el peso es el saldo en el momento del voto y no baja al cerrar. El peso por TON usa el menor entre entonces y ahora."});
+    I18N.pt=Object.assign(I18N.pt||{},{"gt_vote_w": "Peso do voto", "gt_vote_1p": "1 pessoa = 1 voto", "gt_vote_note": "Com um jetton, o peso é o saldo no momento do voto e não cai no encerramento. O peso em TON usa o menor entre então e agora."});
+    I18N.fr=Object.assign(I18N.fr||{},{"gt_vote_w": "Poids du vote", "gt_vote_1p": "1 personne = 1 voix", "gt_vote_note": "Avec un jetton, le poids est le solde au moment du vote et ne baisse pas à la clôture. Le poids en TON prend le plus petit entre alors et maintenant."});
+    I18N.de=Object.assign(I18N.de||{},{"gt_vote_w": "Stimmgewicht", "gt_vote_1p": "1 Person = 1 Stimme", "gt_vote_note": "Bei einem Jetton ist das Gewicht der Saldo im Moment der Stimme und sinkt beim Schließen nicht. Bei TON gilt das kleinere von damals und jetzt."});
+    I18N.zh=Object.assign(I18N.zh||{},{"gt_vote_w": "投票权重", "gt_vote_1p": "1 人 = 1 票", "gt_vote_note": "使用 jetton 时，权重等于投票当时的余额，结束时不会被压低。按 TON 计权则取当时与现在中较小的一个。"});
+    I18N.ar=Object.assign(I18N.ar||{},{"gt_vote_w": "وزن الصوت", "gt_vote_1p": "شخص واحد = صوت واحد", "gt_vote_note": "مع الجيتون، الوزن هو الرصيد لحظة التصويت ولا يُخفَّض عند الإغلاق. وزن TON يأخذ الأقل بين حينها والآن."});
     I18N.hi=Object.assign(I18N.hi||{},{"gt_vote_w": "वोट का भार", "gt_vote_1p": "1 व्यक्ति = 1 वोट", "gt_vote_note": "टोकन के साथ वोट का भार वॉलेट बैलेंस के बराबर है। समाप्ति पर भार वर्तमान बैलेंस से फिर गिना जाता है — टोकन भेजकर दो बार वोट करना नहीं चलेगा।"});
     I18N.ja=Object.assign(I18N.ja||{},{"gt_vote_w": "投票の重み", "gt_vote_1p": "1人 = 1票", "gt_vote_note": "トークンありでは投票の重みはウォレット残高と同じです。締切時に現在残高で再計算されるため、トークンを送って二重投票することはできません。"});
     I18N.ru=Object.assign(I18N.ru||{},{"gt_vw_1p": "Один участник — один голос, баланс не учитывается.", "gt_vw_ton": "Вес голоса равен количеству TON на кошельке.", "gt_vw_tok": "Вес голоса равен балансу токена {sym} на кошельке."});
@@ -5376,8 +5376,8 @@
             '<button class="btn btn-main" onclick="tonixSetDeleg()" style="font-size:13px">'+
             (ru?'Делегировать':'Delegate')+'</button></div>'+
             '<p style="font-size:11.5px;color:var(--dim2);margin:8px 0 0;line-height:1.5">'+
-            (ru?'Токены не переводятся — передаётся только право голоса. При закрытии вес считается по твоему балансу, так что накрутить влияние пересылкой нельзя.'
-               :'Tokens are not transferred — only the right to vote. On close, weight is measured by your balance, so influence cannot be inflated by moving tokens.')+'</p>';
+            (ru?'Токены не переводятся — передаётся только право голоса. Вес жетона фиксируется в момент голоса и продажа после этого его не стирает.'
+               :'Tokens are not transferred — only the right to vote. Jetton weight is fixed at the moment of the vote; selling afterwards does not erase it.')+'</p>';
     }
 
     async function tonixSetDeleg(){
