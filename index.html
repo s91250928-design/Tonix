@@ -980,7 +980,7 @@
 <script defer src="js/landing-tech.js?v=20260722-5"></script>
 <script defer src="js/payout-signals.js?v=20261027-1"></script>
 <script defer src="js/treasury-tx.js?v=20261018-1"></script>
-<script defer src="js/daos-loader.js?v=20261219-2"></script>
+<script defer src="js/daos-loader.js?v=20261219-3"></script>
 <script>
 /* Закреп JETTON DAO в каталоге. Лежит в странице, а не в js-файле:
    Cloudflare долго отдаёт старые скрипты, а страницу — сразу. */
@@ -995,7 +995,7 @@
         for (var i = 0; i < cards.length; i++) {
             var oc = cards[i].getAttribute("onclick") || "";
             var nm = cards[i].getAttribute("data-name") || "";
-            if (oc.indexOf("'jetton-dao") >= 0 || nm === "jetton dao" || nm === "jetton") keep.push(cards[i]);
+            if (oc.indexOf("'jetton-dao-wv3y'") >= 0 || cards[i].getAttribute("data-pinned") === "1") keep.push(cards[i]);
         }
         if (!keep.length) return;
         var label = (typeof curLang !== "undefined" && curLang !== "ru") ? "pinned" : "закреплено";

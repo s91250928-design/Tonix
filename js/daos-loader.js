@@ -49,11 +49,10 @@
     }
 
     function isPinnedSlug(slug) {
-        return slug === "jetton-dao-wv3y" || slug === "jetton-dao";
+        return slug === "jetton-dao-wv3y";
     }
     function isPinnedRow(row) {
-        var name = String((row && row.name) || "").toLowerCase().trim();
-        return isPinnedSlug(row && row.slug) || name === "jetton" || name === "jetton dao";
+        return !!(row && (row.pinned === true || isPinnedSlug(row.slug)));
     }
     function markPinned(card) {
         if (!card) return;
@@ -72,8 +71,7 @@
         var keep = [];
         for (var i = 0; i < cards.length; i++) {
             var oc = cards[i].getAttribute("onclick") || "";
-            var nm = (cards[i].getAttribute("data-name") || "");
-            if (oc.indexOf("jetton-dao") >= 0 || nm === "jetton" || nm === "jetton dao") keep.push(cards[i]);
+            if (oc.indexOf("'jetton-dao-wv3y'") >= 0 || cards[i].getAttribute("data-pinned") === "1") keep.push(cards[i]);
         }
         if (!keep.length) return;
         var same = true;
@@ -108,6 +106,7 @@
         el.className = "dao-card";
         el.setAttribute("data-cat", "token" + (isOwner ? " my" : ""));
         el.setAttribute("data-name", (row.name || slug).toLowerCase());
+        if (isPinnedRow(row)) el.setAttribute("data-pinned", "1");
         el.setAttribute("onclick", "openDao('" + slug + "')");
         el.innerHTML =
             '<div class="dc-top">' + logoHtml + 
