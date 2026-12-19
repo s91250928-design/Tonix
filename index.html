@@ -2811,6 +2811,15 @@
 
     function openDao(key){
         window._tonixDaoKey=key;
+        window._tonixChatGen=(window._tonixChatGen||0)+1;
+        window._tonixChatId=(typeof TONIX_CONFIG!=="undefined"&&TONIX_CONFIG.daoChats&&TONIX_CONFIG.daoChats[key])||null;
+        try{ if(_tonixUnsub){ _tonixUnsub(); _tonixUnsub=null; } }catch(e){}
+        try{
+            var _cb=document.getElementById("chatBody");
+            if(_cb){ _cb.innerHTML=""; delete _cb.dataset.lastDay; }
+            var _cp=document.getElementById("chatPin");
+            if(_cp){ _cp.style.display="none"; _cp.innerHTML=""; }
+        }catch(e){}
         /* Демо-фолбэка больше нет. Если DAO ещё не подгрузилось из базы,
            берём безопасную заготовку, чтобы шапка не падала — реальные
            поля встанут на место, когда данные придут. */
@@ -2877,24 +2886,19 @@
         try{ if(d.avatarUrl) tonixApplyDaoAvatar(d.avatarUrl); else tonixApplyDaoAvatar(null); }catch(e){}
         document.getElementById('chatTitle').textContent='Чат · '+d.name;
         setLayout('classic',true);
-        isMember=d.owner;
-        /* Членство НЕ берём на веру из браузера: ключ привязан к uid, а факт
-           участия подтверждается строкой в user_chats. Иначе после смены кошелька
-           старая метка давала доступ без проверки условий входа. */
-        try{
-            var _mk=currentUID?('tonix_member_'+currentUID+'_'+key):null;
-            var _sc=_mk?localStorage.getItem(_mk):null;
-            if(_sc&&currentUID){isMember=true;window._tonixChatId=_sc;}
-        }catch(e){}
+        isMember=!!d.owner;
+        /* Метка в браузере не открывает чат: в ней мог остаться chat_id другого DAO.
+           Доступ подтверждает только строка user_chats именно этого сообщества. */
         try{ tonixDropLegacyMemberKeys(key); }catch(e){}
+        try{ applyMemberUI(); }catch(e){}
         /* Владелец/участник: подставляем chat_id этого DAO и гарантируем строку
            user_chats, иначе отправка блокируется («вступи в DAO») даже у владельца. */
         try{
             var _cid0=(typeof TONIX_CONFIG!=='undefined'&&TONIX_CONFIG.daoChats)?TONIX_CONFIG.daoChats[key]:null;
-            if(isMember&&_cid0)window._tonixChatId=_cid0;
+            if(isMember&&_cid0&&window._tonixDaoKey===key)window._tonixChatId=_cid0;
             if(isMember&&currentUID&&typeof ensureDaoChat==='function'){
                 ensureDaoChat(key,d.name).then(function(cid){
-                    if(cid){window._tonixChatId=cid;
+                    if(cid&&window._tonixDaoKey===key){window._tonixChatId=cid;
                         /* Строку вступления пишет сервер. Если она уже есть,
                            функция просто подтвердит это и ничего не изменит. */
                         if(typeof tonixJoinDao==='function')tonixJoinDao(key).then(function(){
@@ -3013,20 +3017,40 @@
     }
 
     /* Правда о членстве живёт в базе (user_chats). Браузеру не верим. */
+    async function tonixChatIdFor(key){
+        var cid=(typeof TONIX_CONFIG!=="undefined"&&TONIX_CONFIG.daoChats)?TONIX_CONFIG.daoChats[key]:null;
+        if(cid) return cid;
+        try{
+            var dq=await sb.from("daos").select("chat_id").eq("slug",key).limit(1);
+            cid=(dq&&dq.data&&dq.data[0])?dq.data[0].chat_id:null;
+            if(cid){ TONIX_CONFIG.daoChats=TONIX_CONFIG.daoChats||{}; TONIX_CONFIG.daoChats[key]=cid; }
+        }catch(e){}
+        return cid||null;
+    }
     async function tonixVerifyMembership(key, isOwner){
         try{
-            if(isOwner) return true;
+            if(window._tonixDaoKey!==key) return false;
+            var cid=await tonixChatIdFor(key);
+            if(window._tonixDaoKey!==key) return false;
+            if(isOwner){
+                if(cid) window._tonixChatId=cid;
+                return true;
+            }
             var uid=await tonixWaitUID(4);
-            if(!uid){ tonixRevokeMember(key); return false; }
-            var cid=window._tonixChatId||((typeof TONIX_CONFIG!=='undefined'&&TONIX_CONFIG.daoChats)?TONIX_CONFIG.daoChats[key]:null);
-            if(!cid){ tonixRevokeMember(key); return false; }
+            if(window._tonixDaoKey!==key) return false;
+            if(!uid||!cid){ tonixRevokeMember(key); return false; }
             var r=await sb.from('user_chats').select('user_id').eq('user_id',uid).eq('chat_id',cid).limit(1);
+            if(window._tonixDaoKey!==key) return false;
             var ok=!!(r&&r.data&&r.data.length);
             if(ok){
+                window._tonixChatId=cid;
                 try{ localStorage.setItem('tonix_member_'+uid+'_'+key, cid); }catch(e){}
                 if(!isMember){ isMember=true; applyMemberUI(); }
+                var chatOn=document.getElementById("d-chat");
+                if(chatOn&&chatOn.classList.contains("on")) tonixOpenChat(cid);
             }else{
                 tonixRevokeMember(key);
+                var b=document.getElementById("chatBody"); if(b) b.innerHTML="";
             }
             return ok;
         }catch(e){ return false; }
@@ -5264,17 +5288,22 @@
         });
         b.scrollTop=b.scrollHeight;
     }
-    var _tonixUnsub=null,_tonixLoading=false;
+    var _tonixUnsub=null;
     async function tonixOpenChat(chatId){
-        if(!chatId||_tonixLoading)return;_tonixLoading=true;
+        if(!chatId)return;
+        var gen=++window._tonixChatGen;
+        var dao=window._tonixDaoKey;
+        var expect=(typeof TONIX_CONFIG!=="undefined"&&TONIX_CONFIG.daoChats)?TONIX_CONFIG.daoChats[dao]:null;
+        if(expect&&expect!==chatId) return;
         try{
             var b=document.getElementById('chatBody');
             if(b)b.innerHTML='<div style="color:var(--dim);font-size:13px;padding:10px">'+((curLang==='ru')?'Загрузка чата…':'Loading chat…')+'</div>';
             var msgs=await loadChatMessages(chatId,100);
+            if(gen!==window._tonixChatGen||dao!==window._tonixDaoKey) return;
             tonixRenderAll(msgs);
             if(_tonixUnsub){try{_tonixUnsub();}catch(e){}}
             _tonixUnsub=subscribeChat(chatId,
-                function(){loadChatMessages(chatId,100).then(tonixRenderAll);},
+                function(){var g=gen,d=dao,id=chatId;loadChatMessages(id,100).then(function(list){if(g!==window._tonixChatGen||d!==window._tonixDaoKey)return;tonixRenderAll(list);});},
                 function(p){ /* у остальных сообщение исчезает без перезагрузки */
                     try{ var n=document.querySelector('.msg[data-mid="'+p.id+'"]'); if(n)n.remove(); }catch(e){}
                 },
@@ -5285,13 +5314,18 @@
                     try{ tonixRefreshPin(); }catch(e){}
                 });
             try{ tonixRefreshPin(); }catch(e){}
-        }finally{_tonixLoading=false;}
+        }catch(e){}
     }
     function tonixChatTabOpened(){
         try{
             var dk=window._tonixDaoKey||'';
-            if(!window._tonixChatId&&currentUID){var sc=localStorage.getItem('tonix_member_'+currentUID+'_'+dk);if(sc){window._tonixChatId=sc;if(!isMember){isMember=true;applyMemberUI();}}}
-            if(isMember&&window._tonixChatId)tonixOpenChat(window._tonixChatId);
+            if(!isMember) return;
+            var cid=(typeof TONIX_CONFIG!=="undefined"&&TONIX_CONFIG.daoChats)?TONIX_CONFIG.daoChats[dk]:null;
+            if(!cid&&window._tonixChatId) cid=window._tonixChatId;
+            if(cid){ window._tonixChatId=cid; tonixOpenChat(cid); return; }
+            tonixChatIdFor(dk).then(function(id){
+                if(id&&window._tonixDaoKey===dk&&isMember){ window._tonixChatId=id; tonixOpenChat(id); }
+            });
         }catch(e){}
     }
 /* ===== ЖИВАЯ АКТИВНОСТЬ DAO ===== */
