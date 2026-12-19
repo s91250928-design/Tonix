@@ -21,6 +21,10 @@ let _tonixAuthBusy = false;    // идёт проверка подписи на 
 async function initTonConnect() {
     if (tonConnectUI) { try{ window.tonConnectUI = tonConnectUI; }catch(e){} return tonConnectUI; }
     if (typeof TON_CONNECT_UI === 'undefined') {
+        try { await tonixLoadScript("https://cdn.jsdelivr.net/npm/@tonconnect/ui@5.0.1/dist/tonconnect-ui.min.js"); }
+        catch (e) {}
+    }
+    if (typeof TON_CONNECT_UI === 'undefined') {
         console.warn('[TON] SDK не загружен');
         return null;
     }

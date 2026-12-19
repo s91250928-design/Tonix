@@ -75,6 +75,15 @@
             var nm = (cards[i].getAttribute("data-name") || "");
             if (oc.indexOf("jetton-dao") >= 0 || nm === "jetton" || nm === "jetton dao") keep.push(cards[i]);
         }
+        if (!keep.length) return;
+        var same = true;
+        for (var k = 0; k < keep.length; k++) {
+            if (grid.children[k] !== keep[k]) { same = false; break; }
+        }
+        if (same) {
+            for (var m = 0; m < keep.length; m++) markPinned(keep[m]);
+            return;
+        }
         for (var j = keep.length - 1; j >= 0; j--) {
             markPinned(keep[j]);
             grid.insertBefore(keep[j], grid.firstChild);

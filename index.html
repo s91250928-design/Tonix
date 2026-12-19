@@ -964,24 +964,23 @@
     /* Стили старой иконки удаления убраны: действия переехали в меню */
 
 </style>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.min.js" integrity="sha384-+exuGmToMCgcfiTDu+P+1aCmlH2Mis7lstkjVmVHdwvJqtNNqhxMreqsIe6bVstn" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tonconnect/ui@5.0.1/dist/tonconnect-ui.min.js" integrity="sha384-QZvMrS6g6/TQyHjoc44P3RG1Kzfqnwen5A/EZ0LaQZKP8hvNY2stUmyFB5QDIKmp sha256-IFmqkwYo+VkF5zu3N1l+f4ZUGSkXnq79HGH4VaMkPy8=" crossorigin="anonymous"></script>
-<script src="js/config.js?v=20260719-11"></script>
-<script src="js/crypto.js?v=20260719-11"></script>
-<script src="js/supabase-init.js?v=20261105-1"></script>
-<script src="js/tonapi.js?v=20261018-1"></script>
-<script src="js/chat.js?v=20260722-3"></script>
-<script src="js/governance.js?v=20261105-1"></script>
-<script src="js/auth.js?v=20261021-3"></script>
-<script src="js/telegram.js?v=20260721-2"></script>
-<script src="js/treasury.js?v=20261018-2"></script>
-<script src="js/treasury-coin.js?v=20261018-4"></script>
-<script src="js/treasury-guide.js?v=20260721-4"></script>
-<script src="js/landing-tech.js?v=20260722-5"></script>
-<script src="js/payout-signals.js?v=20261027-1"></script>
-<script src="js/treasury-tx.js?v=20261018-1"></script>
-<script src="js/daos-loader.js?v=20261121-pin2"></script>
+<script defer src="https://telegram.org/js/telegram-web-app.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.min.js" integrity="sha384-+exuGmToMCgcfiTDu+P+1aCmlH2Mis7lstkjVmVHdwvJqtNNqhxMreqsIe6bVstn" crossorigin="anonymous"></script>
+<script defer src="js/config.js?v=20261219-2"></script>
+<script defer src="js/crypto.js?v=20260719-11"></script>
+<script defer src="js/supabase-init.js?v=20261105-1"></script>
+<script defer src="js/tonapi.js?v=20261018-1"></script>
+<script defer src="js/chat.js?v=20260722-3"></script>
+<script defer src="js/governance.js?v=20261105-1"></script>
+<script defer src="js/auth.js?v=20261219-1"></script>
+<script defer src="js/telegram.js?v=20260721-2"></script>
+<script defer src="js/treasury.js?v=20261018-2"></script>
+<script defer src="js/treasury-coin.js?v=20261018-4"></script>
+<script defer src="js/treasury-guide.js?v=20260721-4"></script>
+<script defer src="js/landing-tech.js?v=20260722-5"></script>
+<script defer src="js/payout-signals.js?v=20261027-1"></script>
+<script defer src="js/treasury-tx.js?v=20261018-1"></script>
+<script defer src="js/daos-loader.js?v=20261219-2"></script>
 <script>
 /* Закреп JETTON DAO в каталоге. Лежит в странице, а не в js-файле:
    Cloudflare долго отдаёт старые скрипты, а страницу — сразу. */
@@ -999,8 +998,13 @@
             if (oc.indexOf("'jetton-dao") >= 0 || nm === "jetton dao" || nm === "jetton") keep.push(cards[i]);
         }
         if (!keep.length) return;
-        busy = true;
         var label = (typeof curLang !== "undefined" && curLang !== "ru") ? "pinned" : "закреплено";
+        var same = true;
+        for (var k = 0; k < keep.length; k++) {
+            if (grid.children[k] !== keep[k]) { same = false; break; }
+        }
+        if (same) return;
+        busy = true;
         for (var j = keep.length - 1; j >= 0; j--) {
             var card = keep[j];
             card.classList.add("dao-pinned");
@@ -1009,7 +1013,7 @@
                 var name = card.querySelector(".dc-name");
                 if (name) name.insertAdjacentHTML("beforeend", '<span class="pin-badge">' + label + "</span>");
             }
-            if (grid.firstElementChild !== card) grid.insertBefore(card, grid.firstElementChild);
+            grid.insertBefore(card, grid.firstElementChild);
         }
         busy = false;
     }
@@ -1025,10 +1029,9 @@
     });
 })();
 </script>
-<script src="js/dao-admin.js?v=20260719-11"></script>
-<script src="js/ton-core.bundle.js?v=20260719-11"></script>
-<script src="js/multisig-deploy.js?v=20261009-2"></script>
-<script src="js/entry-fee.js?v=20260721-5"></script>
+<script defer src="js/dao-admin.js?v=20260719-11"></script>
+<script defer src="js/multisig-deploy.js?v=20261219-1"></script>
+<script defer src="js/entry-fee.js?v=20261219-1"></script>
 </head>
 <body>
 <!-- ЛОГОТИП-КРИСТАЛЛ + градиенты (переиспользуются через <use href="#tonixMark">) -->
@@ -2139,7 +2142,8 @@
         try{ if(typeof tonixLinkTelegram==='function') tonixLinkTelegram(); }catch(e){}
     };
     function tonixShowWallet(addr){
-        try{ if(addr&&addr.length>10){window._tonixWalletAddr=addr;localStorage.setItem('tonix_wallet_addr',addr);} else if(!addr){addr=localStorage.getItem('tonix_wallet_addr')||'';if(addr)window._tonixWalletAddr=addr;} }catch(e){}
+        try{ if(addr&&addr.length>10){window._tonixWalletAddr=addr;localStorage.setItem('tonix_wallet_addr',addr);} }catch(e){}
+        if(!(addr&&addr.length>10)) return;
         var has=!!(addr&&addr.length>10);
         var disp=has?tonixFriendlyAddr(addr):'';
         var short=has?(disp.substring(0,4)+'…'+disp.substring(disp.length-4)):'✓ TON';
@@ -2150,18 +2154,42 @@
         var menu='<div class="wmenu">'+'<button type="button" onclick="tonixOpenProfileEditor(false)">'+profTxt+'</button>'+(has?('<button type="button" onclick="tonixCopyAddr(event)">'+copyTxt+'</button>'):'')+'<button type="button" onclick="tonixWalletClick(event)">'+discTxt+'</button></div>';
         document.querySelectorAll('[data-i18n="nav_login"]').forEach(function(b){b.outerHTML='<div class="wallet" onclick="this.classList.toggle(\'open\')" style="position:relative"><span class="dot"></span>'+short+menu+'</div>';});
     }
+    function tonixShowOwnWallet(){
+        if(typeof sb==="undefined"||!sb||typeof currentUID==="undefined"||!currentUID) return;
+        sb.from("user_wallets").select("wallet_address").eq("user_id", currentUID).limit(1).then(function(w){
+            var addr=w&&w.data&&w.data[0]&&w.data[0].wallet_address;
+            if(addr) tonixShowWallet(addr);
+        }).catch(function(){});
+    }
     /* Приводим адрес к дружественному виду (EQ…/UQ…) для показа и копирования.
        TON Connect отдаёт raw (0:…), а людям и другим сервисам нужен EQ… */
     function tonixFriendlyAddr(a){
         a=(a||'').trim();
         if(!a) return '';
+        var m=/^(-?\d+):([0-9a-fA-F]{64})$/.exec(a);
+        if(!m) return a;
         try{
-            if(window.TonCore && window.TonCore.Address && /^-?\d+:[0-9a-fA-F]{64}$/.test(a)){
-                var testnet=(typeof TONIX_CONFIG!=='undefined' && TONIX_CONFIG.deployTestnet!==false);
-                return window.TonCore.Address.parse(a).toString({bounceable:false, testOnly:testnet});
+            var wc=parseInt(m[1],10);
+            var bytes=new Uint8Array(34);
+            bytes[0]=0x51;
+            bytes[1]=wc<0?(256+wc)&255:wc&255;
+            for(var i=0;i<32;i++) bytes[2+i]=parseInt(m[2].substr(i*2,2),16);
+            var crc=0;
+            for(var i=0;i<34;i++){
+                crc^=bytes[i]<<8;
+                for(var b=0;b<8;b++){
+                    crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);
+                    crc&=0xffff;
+                }
             }
-        }catch(_){}
-        return a; // уже дружественный или не смогли сконвертировать — отдаём как есть
+            var full=new Uint8Array(36);
+            full.set(bytes);
+            full[34]=(crc>>8)&255;
+            full[35]=crc&255;
+            var bin='';
+            for(var i=0;i<36;i++) bin+=String.fromCharCode(full[i]);
+            return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_');
+        }catch(_){ return a; }
     }
     function tonixCopyAddr(e){
         if(e){e.stopPropagation();}
@@ -6064,21 +6092,21 @@
     /* дубликат ленты для бесшовного цикла */
     (function(){var mt=document.getElementById('mTrack');if(mt)mt.innerHTML+=mt.innerHTML;})();
 
-    /* инициализация */
+    function tonixStart(){
     buildLangMenu();
     buildSetLangs();
-    /* Секции архитектуры ставим до applyLang: тогда язык применится
-       к ним тем же проходом, а не вторым вызовом. */
     if(typeof tonixRenderLandingTech==='function')tonixRenderLandingTech();
-    /* Язык из прошлого визита; если не выбирали или он неизвестен — английский */
     (function(){var c='en';try{var sv=localStorage.getItem('tonix_lang');if(sv&&LANGS.some(function(l){return l.c===sv;}))c=sv;}catch(e){}applyLang(c);})();
     filterDaos();
     scInit();
     initDecode();
     alignCards();
+    }
+    if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tonixStart);
+    else tonixStart();
 </script>
 
-<script>try{if(typeof initTelegram==="function")initTelegram();initSupabase();ensureAuth().then(function(ok){if(ok&&typeof tonixShowWallet==="function")tonixShowWallet("");if(typeof tonixLoadDaos==="function")tonixLoadDaos();if(typeof tonixInitDaoAdmin==="function")tonixInitDaoAdmin();if(ok&&typeof tonixLinkTelegram==="function")tonixLinkTelegram();});}catch(e){console.warn("init:",e.message);}</script>
+<script>function tonixBoot(){try{if(typeof initTelegram==="function")initTelegram();initSupabase();if(typeof tonixLoadDaos==="function")tonixLoadDaos();ensureAuth().then(function(ok){if(ok&&typeof tonixShowOwnWallet==="function")tonixShowOwnWallet();if(typeof tonixInitDaoAdmin==="function")tonixInitDaoAdmin();if(ok&&typeof tonixLinkTelegram==="function")tonixLinkTelegram();}).catch(function(){});}catch(e){console.warn("init:",e.message);}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",tonixBoot);else tonixBoot();</script>
 
 <template id="tsceneTpl">
 <svg id="tsc-svg" viewBox="0 0 440 440">

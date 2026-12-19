@@ -110,6 +110,7 @@
 
     /* Деплой контракта через TON Connect (кошелёк пользователя подписывает) */
     window.tonixDeployMultisig = async function (opts) {
+        await tonixEnsureTonCore();
         var t = TC();
         if (typeof tonConnectUI === "undefined" || !tonConnectUI)
             throw new Error("TON Connect не готов — подключи кошелёк");

@@ -224,6 +224,7 @@
        большая часть вернётся, но без запаса перевод не пройдёт. */
     async function sendJettonFee(tre, feeSt, wallet, units) {
         await waitWallet();
+        try { await tonixEnsureTonCore(); } catch (e) {}
         var ui = window.tonConnectUI;
         if (!ui) throw new Error(ru() ? "Кошелёк не готов, перезагрузи страницу" : "Wallet not ready");
         if (!ui.connected) throw new Error(ru() ? "Подключи кошелёк и повтори" : "Connect your wallet and retry");

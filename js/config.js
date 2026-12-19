@@ -51,3 +51,26 @@ const TONIX_CONFIG = {
    2. В консоли браузера (F12) выполни:
       sb.from('guild_channels').select('*').eq('guild_id', 'ID_ГИЛЬДИИ').then(r => console.log(r.data))
    3. Скопируй chat_id нужного канала и вставь в daoChats выше. */
+
+/* Тяжёлые библиотеки не блокируют первый экран.
+   Подгружаются, когда человек подключает кошелёк или создаёт казну. */
+function tonixLoadScript(src) {
+    if (!window.__tonixScripts) window.__tonixScripts = {};
+    if (window.__tonixScripts[src]) return window.__tonixScripts[src];
+    window.__tonixScripts[src] = new Promise(function (resolve, reject) {
+        var s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        s.onload = function () { resolve(); };
+        s.onerror = function () { window.__tonixScripts[src] = null; reject(new Error(src)); };
+        document.head.appendChild(s);
+    });
+    return window.__tonixScripts[src];
+}
+function tonixEnsureTonCore() {
+    if (window.TonCore) return Promise.resolve(window.TonCore);
+    return tonixLoadScript("js/ton-core.bundle.js?v=20260719-11").then(function () {
+        if (!window.TonCore) throw new Error("ton-core");
+        return window.TonCore;
+    });
+}
